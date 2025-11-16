@@ -20,6 +20,7 @@ export default function Home() {
   const [calculatedStartDate, setCalculatedStartDate] = useState<string | null>(null);
   const [calculatedEndDate, setCalculatedEndDate] = useState<string | null>(null);
   const [calculatedLocation, setCalculatedLocation] = useState<{ latitude: number; longitude: number } | null>(null);
+  const [calculatedStation, setCalculatedStation] = useState<{ id: number; name: string; latitude: number; longitude: number } | null>(null);
 
   // Auto-calculate on mount if cookies exist
   useEffect(() => {
@@ -89,6 +90,7 @@ export default function Home() {
       setCalculatedStartDate(data.startDate);
       setCalculatedEndDate(data.endDate);
       setCalculatedLocation(data.location);
+      setCalculatedStation(data.station || null);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Óvænt villa kom upp');
     } finally {
@@ -148,6 +150,7 @@ export default function Home() {
           startDate={calculatedStartDate}
           endDate={calculatedEndDate}
           location={calculatedLocation}
+          station={calculatedStation}
         />
       </div>
     </div>

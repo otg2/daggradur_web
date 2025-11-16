@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { fetchHourly } from '@/lib/weather-api';
 import { computeDaggradur } from '@/lib/daggradur';
+import { findNearestStation } from '@/lib/vedur-stations';
 
 export async function POST(request: NextRequest) {
   try {
@@ -32,8 +33,17 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Find nearest station
+    const station = await findNearestStation(latitude, longitude);
+    if (!station) {
+      return NextResponse.json(
+        { error: 'Could not find a weather station near the specified location' },
+        { status: 404 }
+      );
+    }
+
     // Fetch hourly temperature data
-    const hourly = await fetchHourly(fromDate, toDate, latitude, longitude);
+    const hourly = await fetchHourly(fromDate, toDate, latitude, longitude, station);
 
     if (hourly.length === 0) {
       return NextResponse.json(
@@ -56,6 +66,14 @@ export async function POST(request: NextRequest) {
       startDate: startDate,
       endDate: endDate || toDate.toISOString().split('T')[0],
       location: { latitude, longitude },
+      station: station
+        ? {
+            id: station.station,
+            name: station.name,
+            latitude: station.lat,
+            longitude: station.lon,
+          }
+        : null,
     });
   } catch (error) {
     console.error('Error calculating daggráður:', error);

@@ -7,6 +7,7 @@ interface DaggradurDisplayProps {
   startDate: string | null;
   endDate: string | null;
   location: { latitude: number; longitude: number } | null;
+  station?: { id: number; name: string; latitude: number; longitude: number } | null;
 }
 
 export default function DaggradurDisplay({
@@ -16,6 +17,7 @@ export default function DaggradurDisplay({
   startDate,
   endDate,
   location,
+  station,
 }: DaggradurDisplayProps) {
   if (loading) {
     return (
@@ -67,6 +69,12 @@ export default function DaggradurDisplay({
             <span className="text-green-900">
               {location.latitude.toFixed(4)}, {location.longitude.toFixed(4)}
             </span>
+          </div>
+        )}
+        {station && (
+          <div>
+            <span className="font-semibold text-green-700">Veðurstöð: </span>
+            <span className="text-green-900">{station.name} (ID: {station.id})</span>
           </div>
         )}
       </div>
